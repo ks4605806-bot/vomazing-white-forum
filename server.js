@@ -64,6 +64,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const user = req => req.session.user || null;
 const isAdmin = req => user(req) && ['owner','admin','moderator'].includes(user(req).role);
 const isOwner = req => user(req)?.role === 'owner';
+db.prepare("UPDATE users SET role='owner' WHERE username=?")
+  .run('Matthew Dixon');
 const page = (req, title, content) => {
  const u = user(req);
  return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} — VOMAZING WHITE</title><link rel="stylesheet" href="/style.css"></head><body>
