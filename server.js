@@ -74,7 +74,27 @@ const page = (req, title, content) => {
 };
 const requireLogin = (req,res,next) => user(req) ? next() : res.redirect('/login');
 const requireAdmin = (req,res,next) => isAdmin(req) ? next() : res.status(403).send(page(req,'Нет доступа','<section class="panel"><h1>Нет доступа</h1><p>Этот раздел доступен только команде форума.</p><a href="/">На главную</a></section>'));
+app.get('/profile/:id',(req,res)=>{
+  const p = db.prepare(
+    'SELECT id, username, role, created_at FROM users WHERE id=?'
+  ).get(Number(req.params.id));
 
+  if (!p) return res.status(404).send(page(req,'Профиль','Пользователь не найден'));
+
+  const topics = db.prepare(
+    'SELECT id,title,created_at FROM topics WHERE user_id=? ORDER BY id DESC LIMIT 10'
+  ).all(p.id);
+
+  res.send(page(req,'Профиль',`
+    <section class="panel narrow">
+      <h1>${esc(p.username)}</h1>
+      <p class="role">${esc(p.role)}</p>
+      <p class="muted">Дата регистрации: ${esc(p.created_at)}</p>
+      <h2>Последние темы</h2>
+      ${topics.map(t=>`<p><a href="/topic/${t.id}">${esc(t.title)}</a></p>`).join('') || '<p>Пока нет тем.</p>'}
+    </section>
+  `));
+});
 app.get('/', (req,res) => {
  const cats = db.prepare(`SELECT c.*, COUNT(t.id) topics FROM categories c LEFT JOIN topics t ON t.category_id=c.id GROUP BY c.id ORDER BY c.id`).all();
  const recent = db.prepare(`SELECT t.*,u.username,c.name category FROM topics t JOIN users u ON u.id=t.user_id JOIN categories c ON c.id=t.category_id ORDER BY t.id DESC LIMIT 6`).all();
