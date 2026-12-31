@@ -50,6 +50,7 @@ if (!count) {
 }
 
 app.use(helmet({ contentSecurityPolicy: false }));
+app.set('trust proxy', 1);
 app.use(express.urlencoded({ extended: false, limit: '30kb' }));
 app.use(session({
   secret: process.env.SESSION_SECRET || 'change-this-secret-before-public-deployment',
